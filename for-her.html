@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reasons Why I Love You ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      color: #f8f5f0;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 16px;
+      user-select: none;
+    }
+
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    header {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 540px;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #fff6d6, #ffd1dc, #c7e8ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: #b8c4d9;
+    }
+
+    .counter {
+      margin-top: 10px;
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #ffe8a3;
+      backdrop-filter: blur(6px);
+    }
+
+    .constellation-area {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 680px;
+      height: 58vh;
+      min-height: 320px;
+    }
+
+    svg.constellation-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    svg.constellation-lines line {
+      stroke: rgba(255, 224, 150, 0.38);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 4;
+      transition: opacity 0.6s ease, stroke 0.8s ease, stroke-width 0.8s ease;
+    }
+
+    .constellation-area.heart-formed svg.constellation-lines line {
+      stroke: rgba(255, 130, 175, 0.88);
+      stroke-width: 2.2;
+      stroke-dasharray: none;
+      filter: drop-shadow(0 0 8px rgba(255, 110, 165, 0.65));
+    }
+
+    .star-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: left 1.15s cubic-bezier(0.34, 1.35, 0.64, 1),
+                  top 1.15s cubic-bezier(0.34, 1.35, 0.64, 1),
+                  transform 0.25s ease;
+      font-family: inherit;
+    }
+
+    .star-node:hover {
+      transform: translate(-50%, -50%) scale(1.22);
+    }
+
+    .star-core {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff4c2;
+      box-shadow: 0 0 12px 4px rgba(255, 232, 145, 0.85),
+                  0 0 28px 8px rgba(255, 190, 220, 0.4);
+      animation: pulse 2.4s infinite ease-in-out;
+      transition: all 0.4s ease;
+    }
+
+    .star-node.discovered .star-core {
+      background: #ff9ec4;
+      box-shadow: 0 0 14px 5px rgba(255, 158, 196, 0.9),
+                  0 0 30px 10px rgba(255, 158, 196, 0.45);
+      animation: none;
+    }
+
+    .constellation-area.heart-formed .star-core {
+      width: 17px;
+      height: 17px;
+      background: #ff7eb3;
+      box-shadow: 0 0 16px 6px rgba(255, 126, 179, 0.95),
+                  0 0 34px 12px rgba(255, 80, 150, 0.55);
+      animation: heartbeat 1.6s infinite ease-in-out;
+    }
+
+    .star-label {
+      position: absolute;
+      top: 38px;
+      white-space: nowrap;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #e2eaf7;
+      opacity: 0.9;
+      pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      transition: color 0.5s ease;
+    }
+
+    .constellation-area.heart-formed .star-label {
+      color: #ffd6e7;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.85; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.22); }
+      45% { transform: scale(0.96); }
+      65% { transform: scale(1.15); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: rgba(6, 8, 15, 0.72);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .scrapbook-card {
+      background: #faf5ef;
+      color: #241b17;
+      max-width: 430px;
+      width: 100%;
+      border-radius: 18px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6),
+                  0 0 0 1px rgba(255, 255, 255, 0.4);
+      text-align: center;
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.3s ease;
+      position: relative;
+    }
+
+    .modal-backdrop.active .scrapbook-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .tape {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 96px;
+      height: 22px;
+      background: rgba(255, 198, 214, 0.72);
+      border-radius: 3px;
+    }
+
+    .card-subtitle {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #b86b77;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #221713;
+      margin-bottom: 14px;
+      line-height: 1.25;
+    }
+
+    .card-text {
+      font-size: 0.98rem;
+      font-weight: 400;
+      line-height: 1.65;
+      color: #3d302b;
+      margin-bottom: 22px;
+    }
+
+    .btn {
+      font-family: inherit;
+      background: linear-gradient(135deg, #e56b8c, #c94a6d);
+      color: #fff;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(201, 74, 109, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(201, 74, 109, 0.5);
+    }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    #final-btn {
+      display: none;
+      animation: fadeInUp 0.6s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky-canvas"></canvas>
+
+  <header>
+    <h1>Reasons Why I Love You ✨</h1>
+    <p class="subtitle" id="header-subtitle">Tap each glowing star in our night sky to unlock a memory</p>
+    <div class="counter" id="progress-counter">0 / 8 Stars Discovered</div>
+  </header>
+
+  <main class="constellation-area" id="constellation-area">
+    <svg class="constellation-lines" id="constellation-svg"></svg>
+  </main>
+
+  <footer>
+    <button class="btn" id="final-btn">Open Your Final Keepsake Letter 💌</button>
+  </footer>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="scrapbook-card">
+      <div class="tape"></div>
+      <div class="card-subtitle" id="card-subtitle">STAR #1 • MY FAVORITE VIEW</div>
+      <h2 class="card-title" id="card-title">Title</h2>
+      <p class="card-text" id="card-text">Message</p>
+      <button class="btn" id="close-modal">Keep Shining ✨</button>
+    </div>
+  </div>
+
+  <script>
+    const memories = [
+      {
+        x: 16, y: 24,
+        heartX: 30, heartY: 18, // Upper-left heart lobe
+        label: "your smile",
+        subtitle: "STAR #1 • MY FAVORITE VIEW",
+        title: "your smile",
+        text: "tmr hashi dekle asolei ami obak hoi. ei kushi tei ami fida. tmk ebhabe sob somoi kushi rakte chai.💕"
+      },
+      {
+        x: 38, y: 15,
+        heartX: 50, heartY: 32, // Center top dip of the heart
+        label: "your eyes",
+        subtitle: "STAR #2 • PURE MAGIC",
+        title: "your eyes",
+        text: "tmr oi duti chok e alada maya.ma sha allah. jokon samne asho oidikei dekhe thaki. mon chai dektei thaki ar onno kisu notice kori. allah r kase dowa kori jate sob somoi tmr chok gula ebhabei thakuk.👀"
+      },
+      {
+        x: 64, y: 18,
+        heartX: 70, heartY: 18, // Upper-right heart lobe
+        label: "every moments with you",
+        subtitle: "STAR #3 • EVERYDAY MAGIC",
+        title: "every moments with you",
+        text: "asole tmr shate jokon dekha kori jokon tmr shate call e kotha boli tmr shate katano sob moment amr kase special. i really enjoy that. tmr shate thakle sob bhule jai mon ta bhalo hoye jai.💗"
+      },
+      {
+        x: 84, y: 38,
+        heartX: 84, heartY: 44, // Right outer shoulder of the heart
+        label: "always you",
+        subtitle: "STAR #4 • MY ONLY ONE",
+        title: "always you",
+        text: "hae pritibi te onk meye ase. but amr kase tumi e special tumi e pori tumi sob kisu. onno kaore amr kn dorkar jokon amr kase ekta eto shundar baby ase. je amk sob somoi kushi rakhe.😚"
+      },
+      {
+        x: 78, y: 68,
+        heartX: 68, heartY: 70, // Lower-right curve of the heart
+        label: "our smiles",
+        subtitle: "STAR #5 • EVERYTHING TO ME",
+        title: "our smiles",
+        text: "tumi sudu amr gf nh. amr bestfreind amr ma(amk mayer moto dekha shona koro) amr boro bhai(upodesh dao) sob kisu. etai ekta cheler jonne enough😌"
+      },
+      {
+        x: 54, y: 82,
+        heartX: 50, heartY: 90, // Bottom tip of the heart
+        label: "your heart",
+        subtitle: "STAR #6 • ALWAYS CARING",
+        title: "your heart",
+        text: "tumi jebhabe amr care koro ebhabe keo korbe nh. etai bhalo lage. etai amr jonne enough🫠"
+      },
+      {
+        x: 26, y: 78,
+        heartX: 32, heartY: 70, // Lower-left curve of the heart
+        label: "you",
+        subtitle: "STAR #7 • FOREVER & ALWAYS",
+        title: "you",
+        text: "tumi amr jonne ja ja korso ta kokono keo korbe nh. ei jug e jekhane ekta meye onno chele ke use kore ebhabe tumi kokonoi amr shate koro nai. amk sob somoi bhalobasha diso.💖"
+      },
+      {
+        x: 14, y: 52,
+        heartX: 16, heartY: 44, // Left outer shoulder of the heart
+        label: "for you",
+        subtitle: "STAR #8 • ALL FOR YOU",
+        title: "for you",
+        text: "ami ja ja kori sob tmr jonnei kori. r egula korar por jodi tmr muk theke ektu kore hashi o ashe. eta dekhei ami happy. amr sob kostho gula worth it lage tokon"
+      }
+    ];
+
+    // Trace around the 8 points of the heart perimeter in order
+    const heartPerimeterOrder = [0, 1, 2, 3, 4, 5, 6, 7];
+
+    const finalLetter = {
+      subtitle: "FINAL KEEPSAKE LETTER • FROM MY HEART",
+      title: "For You Always",
+      text: "ekhane onk kom karon disi. bolte gele hajar hajar karon bolte parboo. tmr moto kaoke pawa bhagger bepar. er jonne allah r kase shukriya. ekta kotha mone rhakio. ami tmk chara onno kaoke love kori nh. love toh durer kotha dekhio nh. tumi e amr sob. ami maje maje ja kori er jonne sorry. pls tmr adorer baby bebhe amk khoma kore diyo🥺"
+    };
+
+    const area = document.getElementById("constellation-area");
+    const svg = document.getElementById("constellation-svg");
+    const counter = document.getElementById("progress-counter");
+    const headerSubtitle = document.getElementById("header-subtitle");
+    const finalBtn = document.getElementById("final-btn");
+    const modal = document.getElementById("modal");
+    const cardSubtitle = document.getElementById("card-subtitle");
+    const cardTitle = document.getElementById("card-title");
+    const cardText = document.getElementById("card-text");
+    const closeModal = document.getElementById("close-modal");
+
+    const discovered = new Set();
+    const starButtons = [];
+    const lines = [];
+
+    memories.forEach((m, idx) => {
+      const next = memories[(idx + 1) % memories.length];
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", `${m.x}%`);
+      line.setAttribute("y1", `${m.y}%`);
+      line.setAttribute("x2", `${next.x}%`);
+      line.setAttribute("y2", `${next.y}%`);
+      line.style.opacity = "0.2";
+      line.id = `line-${idx}`;
+      svg.appendChild(line);
+      lines.push(line);
+    });
+
+    function formHeartShape() {
+      area.classList.add("heart-formed");
+      headerSubtitle.textContent = "All 8 stars came together to form a heart for you 💖";
+
+      starButtons.forEach((btn, idx) => {
+        btn.style.left = `${memories[idx].heartX}%`;
+        btn.style.top = `${memories[idx].heartY}%`;
+      });
+
+      heartPerimeterOrder.forEach((starIdx, pos) => {
+        const curr = memories[starIdx];
+        const next = memories[heartPerimeterOrder[(pos + 1) % heartPerimeterOrder.length]];
+        const line = lines[starIdx];
+        line.setAttribute("x1", `${curr.heartX}%`);
+        line.setAttribute("y1", `${curr.heartY}%`);
+        line.setAttribute("x2", `${next.heartX}%`);
+        line.setAttribute("y2", `${next.heartY}%`);
+        line.style.opacity = "0.95";
+      });
+    }
+
+    memories.forEach((m, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "star-node";
+      btn.style.left = `${m.x}%`;
+      btn.style.top = `${m.y}%`;
+      btn.innerHTML = `<span class="star-core"></span><span class="star-label">${m.label}</span>`;
+
+      btn.addEventListener("click", () => {
+        discovered.add(idx);
+        btn.classList.add("discovered");
+        if (!area.classList.contains("heart-formed")) {
+          document.getElementById(`line-${idx}`).style.opacity = "0.85";
+        }
+        counter.textContent = `${discovered.size} / ${memories.length} Stars Discovered`;
+
+        openCard(m.subtitle, m.title, m.text);
+
+        if (discovered.size === memories.length) {
+          finalBtn.style.display = "inline-block";
+        }
+      });
+
+      area.appendChild(btn);
+      starButtons.push(btn);
+    });
+
+    function openCard(subtitle, title, text) {
+      cardSubtitle.textContent = subtitle;
+      cardTitle.textContent = title;
+      cardText.textContent = text;
+      modal.classList.add("active");
+    }
+
+    closeModal.addEventListener("click", () => {
+      modal.classList.remove("active");
+      if (discovered.size === memories.length && !area.classList.contains("heart-formed")) {
+        setTimeout(formHeartShape, 180);
+      }
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) {
+        modal.classList.remove("active");
+        if (discovered.size === memories.length && !area.classList.contains("heart-formed")) {
+          setTimeout(formHeartShape, 180);
+        }
+      }
+    });
+
+    finalBtn.addEventListener("click", () => {
+      openCard(finalLetter.subtitle, finalLetter.title, finalLetter.text);
+    });
+
+    const canvas = document.getElementById("sky-canvas");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+    let shootingStar = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.3,
+        alpha: Math.random(),
+        speed: Math.random() * 0.015 + 0.004
+      }));
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function animateSky() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (const s of stars) {
+        s.alpha += s.speed;
+        if (s.alpha > 1 || s.alpha < 0.15) s.speed *= -1;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 250, 240, ${s.alpha})`;
+        ctx.fill();
+      }
+
+      if (!shootingStar && Math.random() < 0.006) {
+        shootingStar = {
+          x: Math.random() * canvas.width * 0.7,
+          y: Math.random() * canvas.height * 0.35,
+          vx: 8,
+          vy: 4,
+          life: 1
+        };
+      }
+
+      if (shootingStar) {
+        ctx.beginPath();
+        ctx.moveTo(shootingStar.x, shootingStar.y);
+        ctx.lineTo(shootingStar.x - shootingStar.vx * 6, shootingStar.y - shootingStar.vy * 6);
+        ctx.strokeStyle = `rgba(255, 240, 200, ${shootingStar.life})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        shootingStar.x += shootingStar.vx;
+        shootingStar.y += shootingStar.vy;
+        shootingStar.life -= 0.025;
+        if (shootingStar.life <= 0) shootingStar = null;
+      }
+
+      requestAnimationFrame(animateSky);
+    }
+
+    animateSky();
+  </script>
+</body>
+</html>
